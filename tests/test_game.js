@@ -18,13 +18,13 @@ const server = http.createServer((req, res) => {
 const CID = 'class0000aaaa';
 const RS = 'rng000011112';
 const SK = 'hanziGames.settings';
-function seed({ expired = false, maint = false } = {}){
+function seed({ expired = false, maint = false, rs = {} } = {}){
   return { 'subscription-48d3c': {
     portalStatus: maint ? { 'center-bbk': { off: true } } : {},
     classes: { [CID]: { owner: 'u1', slot: 0, name: '週三班', showBoard: false, updatedAt: 1 } },
     teacher_classes: { u1: { slots: { '0': CID }, updatedAt: 1 } },
     site_plans: { u1: { plan: 'year', expiresAt: Date.now() + (expired ? -1 : 1) * 30 * 86400000 } }, class_plays: {},
-    shared_bbk: { [RS]: { owner: 'u1', name: '身高和年齡', th: 'people', lv: 2, d: ['height', 'age'], t: ['pick', 'decode'], n: 5, updatedAt: 1 } } } };
+    shared_bbk: { [RS]: Object.assign({ owner: 'u1', name: '身高和年齡', th: 'people', lv: 2, d: ['height', 'age'], t: ['pick', 'decode'], n: 5, updatedAt: 1 }, rs) } } };
 }
 async function open(browser, url, { seedOpt, ls = {} } = {}){
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
@@ -66,7 +66,7 @@ server.listen(0, 'localhost', async () => {
     const a = await page.$('a.big[href="https://wangchiapin.github.io/profesor/#/home"]');
     ok(!!a && (await a.textContent()).includes('老師管理中心'), '有「老師管理中心」按鈕，連到中心的遊戲設定頁');
     ok(!(await page.textContent('#app')).includes('老師設定') && !(await page.textContent('#app')).includes('班級成績簿'), '遊戲裡沒有舊的老師區');
-    ok((await page.textContent('.ver')) === 'v6-13', '最下面有版本號 v6-13');
+    ok((await page.textContent('.ver')) === 'v6-14', '最下面有版本號 v6-14');
     // 步驟 6-4：主題
     const th = await page.$$eval('.thm .opt', b => b.map(x => [x.dataset.th, x.classList.contains('on'), x.classList.contains('lock'), x.innerText.replace(/\s+/g, ' ').trim()]));
     ok(JSON.stringify(th.map(x => x[0])) === JSON.stringify(['people', 'fruit', 'animal', 'action']) && th[0][1] && th.slice(0, 3).every(x => !x[2]) && th[3][2] && th[3][3].includes('陸續開放'),
@@ -79,7 +79,7 @@ server.listen(0, 'localhost', async () => {
     const g = await page.$eval('.gear', e => { const r = e.getBoundingClientRect(); return { x: r.right, y: r.top }; });
     ok(g.x > 340 && g.y < 30, '⚙️ 在右上角', g);
     await shot(page, 'a_menu');
-    // v6-13 首頁改版：副標、ⓘ 說明、三個難度按鈕一樣大、主題一排
+    // v6-14 首頁改版：副標、ⓘ 說明、三個難度按鈕一樣大、主題一排
     ok((await page.textContent('.subrow')).includes('練習中文比較級') && (await page.textContent('.subes')).includes('Practica los comparativos'), '副標：練習中文比較級（西文小字在下）');
     const ib = await page.$eval('.infob', e => { const r = e.getBoundingClientRect(); return { r: r.right, y: r.top }; });
     const gb = await page.$eval('.gear', e => e.getBoundingClientRect().left);
@@ -368,6 +368,24 @@ server.listen(0, 'localhost', async () => {
     await page.evaluate(() => startRound(1, null)); ok(await page.evaluate(() => S === null), '班級不存在：不讓開始（避免白玩）');
     ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
 
+  console.log('\n[T] 老師範圍綁主題：水果、動物（v6-14）');
+  for(const [th, d, zh] of [['fruit', ['weight', 'sweet'], '水果'], ['animal', ['weight'], '動物']]){
+    for(const url of ['/index.html?r=' + RS + '&theme=' + th, '/index.html?r=' + RS, '/index.html?class=' + CID + '&r=' + RS + '&theme=' + (th === 'fruit' ? 'animal' : 'fruit')]){
+      const { page, errors, ctx } = await open(browser, url, { seedOpt: { rs: { th, d, t: ['pick', 'tf'], lv: 1, name: zh + '練習' } }, ls: { ['bbk_nick_' + CID]: 'Leo' } });
+      await page.waitForFunction(t => window.THEME_PACK && THEME_PACK.id === t && LK.locked && !LK.pending, th, { timeout: 8000 });
+      const r = await page.evaluate(() => { let ids = []; for(let k = 0; k < 20; k++) for(const q of E.makeRound(LK.lv, lockRange())) ids.push(q.d.key + ':' + q.type); return { dims: LK.dims, types: LK.types, seen: [...new Set(ids.map(x => x.split(':')[0]))].sort(), ty: [...new Set(ids.map(x => x.split(':')[1]))].sort(), q: location.search }; });
+      ok(r.dims.join() === d.join() && r.seen.join() === d.slice().sort().join() && r.ty.join() === 'pick,tf' && r.q.includes('theme=' + th) && r.q.includes('r=' + RS), zh + '範圍（' + url.replace('/index.html', '') + '）：換到對的主題，只出老師選的特徵和題型', r);
+      if(url.includes('class=')) ok(r.q.includes('class=' + CID), '換主題後班級碼還在', r.q);
+      await page.click('.panel ~ .big'); await page.waitForFunction(() => S && S.qs.length === 5); await playRound(page, true);
+      if(url.includes('class=')){ await page.waitForFunction(() => Object.values(window.__DB['subscription-48d3c'].class_plays).length === 1); const p = Object.values((await db(page)).class_plays)[0]; ok(p.th === th && p.r === RS, '成績記下主題和範圍碼', p); }
+      ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); } }
+  { const { page, ctx } = await open(browser, '/index.html?r=' + RS + '&theme=fruit'); await page.waitForFunction(() => window.THEME_PACK && THEME_PACK.id === 'people' && LK.locked && !LK.pending);
+    ok(true, '老師把範圍改回人物：舊的水果連結自動換回人物'); await ctx.close(); }
+  { const { page, ctx } = await open(browser, '/index.html?r=' + RS, { seedOpt: { rs: { th: 'action' } } }); await page.waitForFunction(() => !LK.pending);
+    ok(await page.evaluate(() => !LK.locked && LK.note === 'codeErr'), '還沒開放的主題：提示並退回一般模式'); await ctx.close(); }
+  { const { page, ctx } = await open(browser, '/index.html?r=' + RS + '&theme=fruit', { seedOpt: { rs: { th: 'fruit', d: [], t: [] } } }); await page.waitForFunction(() => LK.locked && !LK.pending); await page.evaluate(() => lockExit());
+    ok(page.url().endsWith('?theme=fruit'), '從老師範圍回一般模式：留在水果主題', page.url()); await ctx.close(); }
+
   console.log('\n[M] 2026-10-29：老師中心維修開關開啟 → 班級連結／範圍碼都不能玩、不記成績；?preview 不受影響');
   for(const q of ['?class=' + CID, '?r=' + RS, '?class=' + CID + '&r=' + RS]){
     const { page, errors, ctx } = await open(browser, '/index.html' + q, { seedOpt: { maint: true }, ls: { ['bbk_nick_' + CID]: 'Leo' } });
@@ -445,7 +463,7 @@ server.listen(0, 'localhost', async () => {
     q.btns ? pickBtn(wi) : pickCard(wi); if(!S.done) q.btns ? pickBtn(ci) : pickCard(ci); });
   { const { page, errors, ctx } = await open(browser, '/index.html');
     await page.waitForSelector('.lvl');
-    ok((await page.textContent('.ver')) === 'v6-13', '版本號 v6-13');
+    ok((await page.textContent('.ver')) === 'v6-14', '版本號 v6-14');
     await page.evaluate(() => startRound(2, null));
     ok(await page.$('.repbtn') === null, '還沒作答：沒有 🚩');
     await answerFirst(page);
@@ -464,7 +482,7 @@ server.listen(0, 'localhost', async () => {
     const reps = Object.values((await db(page)).bbk_reports || {});
     const r = reps[0], q = await page.evaluate(() => { const q = S.qs[S.i]; return { type: q.type, d: q.d.key, ids: q.its.map(p => p.id), picks: S.picks.length }; });
     ok(reps.length === 1 && r.why === 'wrong' && r.note === '我覺得兩個人一樣高' && r.done === false && typeof r.at === 'number', '一般模式也能送：存進 bbk_reports', r);
-    ok(r.type === q.type && r.d === q.d && JSON.stringify(r.ids) === JSON.stringify(q.ids) && r.lv === 2 && r.r === '' && r.lang === 'es' && r.ver === 'v6-13' && r.th === 'people', '自動記下題型、特徵、人物、關卡、範圍碼、語言、版本', r);
+    ok(r.type === q.type && r.d === q.d && JSON.stringify(r.ids) === JSON.stringify(q.ids) && r.lv === 2 && r.r === '' && r.lang === 'es' && r.ver === 'v6-14' && r.th === 'people', '自動記下題型、特徵、人物、關卡、範圍碼、語言、版本', r);
     ok(r.q.length > 0 && r.ans.length > 0 && !/undefined|\[object/.test(r.q + r.ans + r.pick), '記下題目文字與正確答案', [r.q, r.ans]);
     ok(r.pick.split(' → ').length === q.picks && r.pick.split(' → ')[0] !== r.ans && (q.picks === 1 || r.pick.split(' → ').pop() === r.ans), '學生選的答案照順序記下（先錯的、後對的）', [r.pick, r.ans]);
     ok(await page.$('.repbtn') === null && (await page.textContent('#rep')).includes('謝謝'), '送出後顯示謝謝，不能再送');

@@ -165,16 +165,16 @@ small{display:block;font-size:.72em;color:var(--mut);font-weight:400;line-height
 <div id="infoov" class="ov hide"></div>
 <script>
 // 主題包：預設 people，可用 ?theme=<名稱> 切換（對應 themes/<名稱>.js）；同步載入，引擎執行時一定已就緒
-document.write('<script src="themes/'+(new URLSearchParams(location.search).get('theme')||'people').replace(/[^\w-]/g,'')+'.js?v=6-13"><\/script>');
+document.write('<script src="themes/'+(new URLSearchParams(location.search).get('theme')||'people').replace(/[^\w-]/g,'')+'.js?v=6-14"><\/script>');
 </script>
-<script src="engine.js?v=6-13"></script>
+<script src="engine.js?v=6-14"></script>
 <script>
 if(!window.THEME_PACK){document.getElementById('app').innerHTML='<p style="padding:20px;text-align:center">找不到主題包 / Theme pack not found</p>';throw new Error('no theme pack');}
 const THEME=window.THEME_PACK;
 const E=BBK_ENGINE(THEME);          // 出題引擎（engine.js，跟老師管理中心的學習單共用）
 const {DIMS,POOL,TN,LV_CNT,passMark,esc}=E;
 const app=document.getElementById('app');
-const VERSION='v6-13';
+const VERSION='v6-14';
 const CENTER_URL='https://wangchiapin.github.io/profesor/#/home';
 
 // ===== 三款遊戲共用的基本設定（⚙️）：localStorage 'hanziGames.settings'，格式見 corre/README.md =====
@@ -297,11 +297,15 @@ const lockRange=()=>({lv:LK.lv,dims:LK.dims,types:LK.types,n:LK.n});
 if(RCODE){LK.pending=true;LK.locked=true;}
 else if(qp.has('lv')&&[1,2,3].includes(+qp.get('lv'))){const lv=+qp.get('lv');
   lockSet(lv,qp.has('d')?qp.get('d').split(','):availD(lv),qp.has('t')?qp.get('t').split(','):POOL[lv],qp.get('n'));}
-function lockApply(o){LK.pending=false;const lv=+(o&&o.lv);if(![1,2,3].includes(lv))return lockFail('bad');
+// 範圍綁主題：連結開到的主題跟老師設定的不同（連結沒帶 theme，或老師之後改了主題）→ 換到對的主題再載入一次
+function lockApply(o){const th=String((o&&o.th)||'people');
+  if(th!==CUR_THEME){if(!THEMES.some(x=>x[0]===th&&x[2])){LK.pending=false;return lockFail('bad');}
+    const u=new URL(location.href);if(th==='people')u.searchParams.delete('theme');else u.searchParams.set('theme',th);location.replace(u.toString());return;}
+  LK.pending=false;const lv=+(o&&o.lv);if(![1,2,3].includes(lv))return lockFail('bad');
   const d=Array.isArray(o.d)&&o.d.length?o.d:availD(lv),t=Array.isArray(o.t)&&o.t.length?o.t:POOL[lv];
   lockSet(lv,d,t,o.n);LK.name=String(o.name||'').slice(0,40);LK.note='';}
 function lockFail(why){LK.pending=false;LK.locked=false;LK.name='';LK.note=why==='missing'?'codeMissing':'codeErr';}
-function lockExit(){LK.locked=false;LK.name='';LK.note='';try{history.replaceState(null,'',location.href.split('#')[0].split('?')[0]+(CR()&&CR().classMode()?'?class='+CR().classId():''));}catch(e){}renderMenu();}
+function lockExit(){LK.locked=false;LK.name='';LK.note='';try{const q=new URLSearchParams();if(CR()&&CR().classMode())q.set('class',CR().classId());if(CUR_THEME!=='people')q.set('theme',CUR_THEME);history.replaceState(null,'',location.href.split('#')[0].split('?')[0]+(q.toString()?'?'+q:''));}catch(e){}renderMenu();}
 
 // ===== 遊戲 =====
 const CR=()=>window.CLASSROOM||null;     // classroom.js：班級連結（暱稱、成績回傳）、老師範圍碼
