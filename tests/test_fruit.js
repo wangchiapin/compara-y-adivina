@@ -34,8 +34,8 @@ server.listen(0, 'localhost', async () => {
 
   console.log('\n[F1] 主題按鈕與選單');
   { const { page, errors, ctx } = await open(browser, '/index.html'); await page.waitForSelector('.lvl');
-    ok(await page.locator('.thm .opt[data-th="fruit"].lock').count() === 1, '水果按鈕目前上鎖（暫不開放）');
-    ok(await page.locator('.thm .opt[data-th="animal"].lock').count() === 1 && await page.locator('.thm .opt[data-th="action"].lock').count() === 1, '動物、動作也是 🔒');
+    ok(await page.locator('.thm .opt[data-th="fruit"].lock').count() === 0, '水果按鈕可以選');
+    ok(await page.locator('.thm .opt[data-th="animal"].lock').count() === 0 && await page.locator('.thm .opt[data-th="action"].lock').count() === 1, '動物可以選、動作還是 🔒');
     ok(await page.locator('.thm .opt[data-th="people"].on').count() === 1, '預設選中人物');
     await Promise.all([page.waitForNavigation(), page.evaluate(() => goTheme('fruit'))]); await page.waitForSelector('.lvl');
     ok(page.url().includes('theme=fruit'), '按水果 → 網址帶 ?theme=fruit', page.url());

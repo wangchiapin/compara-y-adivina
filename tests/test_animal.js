@@ -32,9 +32,12 @@ server.listen(0, 'localhost', async () => {
   BASE = 'http://localhost:' + server.address().port;
   const browser = await chromium.launch();
 
-  console.log('\n[A1] 主題按鈕：動物目前上鎖，?theme=animal 可以玩');
+  console.log('\n[A1] 主題按鈕：從選單點動物就能玩');
   { const { page, errors, ctx } = await open(browser, '/index.html'); await page.waitForSelector('.lvl');
-    ok(await page.locator('.thm .opt[data-th="animal"].lock').count() === 1, '動物按鈕目前上鎖');
+    ok(await page.locator('.thm .opt[data-th="animal"].lock').count() === 0, '動物按鈕可以選');
+    await page.click('.thm [data-th=animal]'); await page.waitForURL(/theme=animal/); await page.waitForSelector('.thm [data-th=animal].on');
+    ok((await page.locator('.lvl .ppl').first().innerText()).includes('2 隻動物'), '從選單點動物：換成動物主題');
+    await page.click('.thm [data-th=people]'); await page.waitForSelector('.thm [data-th=people].on'); ok(!page.url().includes('theme='), '再點人物：回到人物主題');
     await ctx.close(); }
   { const { page, errors, ctx } = await open(browser, '/index.html?theme=animal'); await page.waitForSelector('.lvl');
     ok((await page.locator('.lvl .ppl').first().innerText()).includes('2 隻動物'), '難度按鈕寫「2 隻動物」', await page.locator('.lvl .ppl').first().innerText());
