@@ -1,4 +1,4 @@
-// 比比看 學習單（A4，可列印或存成 PDF）。老師管理中心的「學習單」頁會載入這支檔案，跟遊戲用同一個出題引擎。
+// 比比看 學習單（A4，可列印或存成 PDF）。華師工具箱的「學習單」頁會載入這支檔案，跟遊戲用同一個出題引擎。
 // 用法：BBK_WORKSHEET(E, qs, o) → HTML 字串
 //   E  = BBK_ENGINE(THEME_PACK)；qs = E.makeRound(lv, range) 出的題目
 //   o  = { range:{lv,dims,types,n}, simp, lang:'es'|'en'|'zh', phon:'pinyin'|'zhuyin'|'both'|'off', answers:true/false, base:'圖片網址前綴' }

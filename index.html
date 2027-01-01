@@ -171,7 +171,7 @@ document.write('<script src="themes/'+(new URLSearchParams(location.search).get(
 <script>
 if(!window.THEME_PACK){document.getElementById('app').innerHTML='<p style="padding:20px;text-align:center">找不到主題包 / Theme pack not found</p>';throw new Error('no theme pack');}
 const THEME=window.THEME_PACK;
-const E=BBK_ENGINE(THEME);          // 出題引擎（engine.js，跟老師管理中心的學習單共用）
+const E=BBK_ENGINE(THEME);          // 出題引擎（engine.js，跟華師工具箱的學習單共用）
 const {DIMS,POOL,TN,LV_CNT,passMark,esc}=E;
 const app=document.getElementById('app');
 const VERSION='v6-14';
@@ -254,7 +254,7 @@ const U={
  cm2:['不錯喔，越來越會比了！','¡Bien! Cada vez comparas mejor.','Nice! You\'re getting better at comparing.'],
  cm3:['很棒！差一點就全對了！','¡Muy bien! ¡Casi perfecto!','Great! Almost perfect!'],
  cm4:['全對！太厲害了！','¡Todo correcto! ¡Increíble!','All correct! Amazing!'],
- teacher:['老師管理中心','Centro para profesores','Teacher center'],
+ teacher:['華師工具箱','Kit del profe','Teacher Toolkit'],
  tPractice:['老師指定的練習','Práctica del profesor','Teacher\'s practice'],loading:['載入中…','Cargando…','Loading…'],
  startP:['開始練習','Empezar','Start'],normal:['一般模式（自己選關卡）','Modo normal (elegir nivel)','Normal mode (choose a level)'],
  qn:['題','preguntas','questions'],
@@ -332,7 +332,7 @@ function renderMenu(){S=null;screen='menu';
   document.title=zh('比比看')+' Compara y Adivina';
   const cm=CR()&&CR().classMode();
   let h=`${infoBtn()}${gearBtn()}<div class="hero"><h1>${esc(u('title'))}</h1><div class="subrow"><span class="cmp l"><i></i><i></i></span><span>${esc(u('sub'))}</span><span class="cmp r"><i></i><i></i></span></div><div class="subes">Compara y Adivina${fx('sub')?' · '+esc(fx('sub')):''}</div></div>`;
-  if(CR()&&CR().isMaint()){app.innerHTML=h+CR().maintHtml()+`<p class="ver">${VERSION}</p>`;return;}   // 老師中心維修中：不能玩
+  if(CR()&&CR().isMaint()){app.innerHTML=h+CR().maintHtml()+`<p class="ver">${VERSION}</p>`;return;}   // 華師工具箱維修中：不能玩
   if(cm)h+=CR().bannerHtml();
   if(LK.pending)h+=`<div class="panel"><h3>👩‍🏫 ${L('tPractice')}</h3><div class="note">${L('loading')}</div></div>`;
   else if(LK.locked){
@@ -682,7 +682,7 @@ window.addEventListener('storage',e=>{
 })();
 </script>
 <script>
-/* 老師使用紀錄：在老師管理中心登入過的瀏覽器才載入（學生不會多載入），開始一局記一次。說明見 profesor 的 README、js/usage.js */
+/* 老師使用紀錄：在華師工具箱登入過的瀏覽器才載入（學生不會多載入），開始一局記一次。說明見 profesor 的 README、js/usage.js */
 try { if (location.hostname === 'wangchiapin.github.io' && localStorage.getItem('profesor.teacher')) { var tuS = document.createElement('script'); tuS.src = '/profesor/js/usage.js'; tuS.dataset.game = 'bbk'; document.body.appendChild(tuS); } } catch (e) {}
 </script>
 <script>

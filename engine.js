@@ -1,4 +1,4 @@
-// 比比看 出題引擎（遊戲 index.html 與「老師管理中心」的學習單共用同一份，改這裡兩邊一起變）
+// 比比看 出題引擎（遊戲 index.html 與「華師工具箱」的學習單共用同一份，改這裡兩邊一起變）
 // 用法：const E = BBK_ENGINE(window.THEME_PACK);
 //   E.makeRound(lv, range) → 題目陣列。range = {lv, dims:[特徵], types:[題型], n:題數}，空陣列 = 全部；
 //     不給 range（null）= 一般模式：隨機三種題型，4＋3＋3 題。

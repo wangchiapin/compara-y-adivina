@@ -1,8 +1,8 @@
 // 比比看：學生端的班級連結與老師範圍碼（接中央訂閱專案 subscription-48d3c，做法同跑吧！漢字、色數消消樂）
-// - 班級連結 ?class=<班級碼>：輸入暱稱；每玩完一回合，把每題作答寫進 class_plays（老師在「老師管理中心」看成績）
+// - 班級連結 ?class=<班級碼>：輸入暱稱；每玩完一回合，把每題作答寫進 class_plays（老師在「華師工具箱」看成績）
 //   r = 老師範圍的範圍碼（?r=，沒用範圍＝''）：中心成績冊用它依「哪一組範圍」分開顯示（步驟 6-2）
 // - 範圍碼 ?r=<範圍碼>：從 shared_bbk 讀老師在中心存的範圍（不用登入），鎖定成「老師指定的練習」
-// 老師的功能（班級、成績簿、範圍、學習單）都在老師管理中心，遊戲裡不再有老師區。
+// 老師的功能（班級、成績簿、範圍、學習單）都在華師工具箱，遊戲裡不再有老師區。
 // Firebase SDK 只在需要時才載入（一般學生玩遊戲不會載入）。
 // 依賴 index.html：S、SET、esc、zh、renderMenu、lockApply、lockFail、RCODE。
 (function(){
@@ -81,7 +81,7 @@ async function nickHash(nick){
   catch(e){let h1=0x811c9dc5,h2=0x01000193;for(const ch of norm){const c=ch.codePointAt(0);h1=Math.imul(h1^c,16777619)>>>0;h2=Math.imul(h2+c,2246822519)>>>0;}
     return h1.toString(16).padStart(8,'0')+h2.toString(16).padStart(8,'0');}}
 
-// ---- 維修開關：老師管理中心的 portalStatus/center-bbk（off:true＝維修中）----
+// ---- 維修開關：華師工具箱的 portalStatus/center-bbk（off:true＝維修中）----
 // 維修中：班級連結（?class=）和老師範圍碼（?r=）都不能玩、不記成績。?preview（老師預覽）不受影響；讀不到開關就照常放行。
 async function checkMaint(){
   if(qp.has('preview')||(!CLASS_ID&&!RCODE))return;

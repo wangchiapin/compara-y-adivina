@@ -199,7 +199,7 @@ server.listen(0, 'localhost', async () => {
     if(lang === 'zh') ok(!/[蘋檸鳳蓮龍櫻藍]/.test(await page.locator('.cards').innerText()), 'zh+簡體：卡片名稱是簡體', await page.locator('.cards').innerText());
     ok(errors.length === 0, `${lang}：沒有 JS 錯誤`, errors); await ctx.close(); }
 
-  console.log('\n[F9] 老師管理中心學習單（worksheet.js）也吃得到水果主題');
+  console.log('\n[F9] 華師工具箱學習單（worksheet.js）也吃得到水果主題');
   { const { page, errors, ctx } = await open(browser, '/index.html?theme=fruit'); await page.waitForSelector('.lvl');
     const r = await page.evaluate(() => { try{ const qs = E.makeRound(2, { lv: 2, dims: [], types: [], n: 10 }); return { n: qs.length, html: qs.map(q => q.its.map(p => E.cropHtml(p, q, { base: '', height: 150 })).join('') + E.tagHtml(q.its[0], q, false)).join('').length }; }catch(e){ return { err: String(e) }; } });
     ok(!r.err && r.n === 10 && r.html > 1000, '老師範圍（全部題型）出 10 題、卡片圖組得出來', r); ok(errors.length === 0, '沒有 JS 錯誤', errors); await ctx.close(); }

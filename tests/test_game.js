@@ -64,7 +64,7 @@ server.listen(0, 'localhost', async () => {
     await page.waitForSelector('.lvl');
     ok(await page.evaluate(() => !window.__apps), '一般模式不載入 Firebase');
     const a = await page.$('a.big[href="https://wangchiapin.github.io/profesor/#/home"]');
-    ok(!!a && (await a.textContent()).includes('老師管理中心'), '有「老師管理中心」按鈕，連到中心的遊戲設定頁');
+    ok(!!a && (await a.textContent()).includes('華師工具箱'), '有「華師工具箱」按鈕，連到中心的遊戲設定頁');
     ok(!(await page.textContent('#app')).includes('老師設定') && !(await page.textContent('#app')).includes('班級成績簿'), '遊戲裡沒有舊的老師區');
     ok((await page.textContent('.ver')) === 'v6-14', '最下面有版本號 v6-14');
     // 步驟 6-4：主題
@@ -310,7 +310,7 @@ server.listen(0, 'localhost', async () => {
     ok(rg.n === 7 && rg.ok, '照範圍出題（特徵、題型、題數）', rg);
     await ctx.close(); }
 
-  console.log('\n[H] 學習單（worksheet.js，老師管理中心用）');
+  console.log('\n[H] 學習單（worksheet.js，華師工具箱用）');
   { const { page, errors, ctx } = await open(browser, '/index.html');
     await page.waitForSelector('.lvl');
     await page.addScriptTag({ url: BASE + '/worksheet.js' });
@@ -331,7 +331,7 @@ server.listen(0, 'localhost', async () => {
   console.log('\n[I] 學生：班級連結＋暱稱＋回傳');
   { const { page, errors, ctx } = await open(browser, '/index.html?class=' + CID);
     await page.waitForSelector('.clsb h3:has-text("週三班")');
-    ok(await page.$('a.big[href*="profesor"]') === null, '班級連結：不顯示老師管理中心按鈕');
+    ok(await page.$('a.big[href*="profesor"]') === null, '班級連結：不顯示華師工具箱按鈕');
     await page.evaluate(() => startRound(1, null));
     ok(await page.evaluate(() => S === null), '沒輸入暱稱不能開始');
     ok((await page.textContent('.nickmsg')).includes('請先輸入暱稱'), '提示先輸入暱稱');
@@ -386,7 +386,7 @@ server.listen(0, 'localhost', async () => {
   { const { page, ctx } = await open(browser, '/index.html?r=' + RS + '&theme=fruit', { seedOpt: { rs: { th: 'fruit', d: [], t: [] } } }); await page.waitForFunction(() => LK.locked && !LK.pending); await page.evaluate(() => lockExit());
     ok(page.url().endsWith('?theme=fruit'), '從老師範圍回一般模式：留在水果主題', page.url()); await ctx.close(); }
 
-  console.log('\n[M] 2026-10-29：老師中心維修開關開啟 → 班級連結／範圍碼都不能玩、不記成績；?preview 不受影響');
+  console.log('\n[M] 2026-10-29：華師工具箱維修開關開啟 → 班級連結／範圍碼都不能玩、不記成績；?preview 不受影響');
   for(const q of ['?class=' + CID, '?r=' + RS, '?class=' + CID + '&r=' + RS]){
     const { page, errors, ctx } = await open(browser, '/index.html' + q, { seedOpt: { maint: true }, ls: { ['bbk_nick_' + CID]: 'Leo' } });
     await page.waitForSelector('text=維修中');
